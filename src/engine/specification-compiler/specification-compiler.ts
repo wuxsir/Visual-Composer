@@ -359,10 +359,10 @@ function renderText(
 
   if (template.footer) lines.push(template.footer);
 
-  // 结尾指令：引导 AI 根据 KV 列表生成正负向 prompt
-  // positive 严格反映 value；negative 必须包含每个 value 的对立面，确保反向覆盖
+  // 结尾指令：引导 AI 根据 KV 列表生成单一英文 prompt
+  // 正向特征直接描述；对立面以"严格避免/不得出现"自然语言约束形式编入同一段
   lines.push(
-    "根据以上 Key:Value 列表生成英文 positive prompt 和 negative prompt（一次性输出）。要求：positive 严格反映所有 value 的视觉特征；negative 必须包含每个 value 的对立面/反义词，确保生成的图片完美避开与 specification 冲突的元素（例：value=背面 → negative 须含 front view；value=暖色 → negative 须含 cool tone）。输出格式：\nPositive Prompt:\nxxxxxxxxx\nNagtive Prompt:\nxxxxxxx"
+    "根据以上 Key:Value 列表生成一段完整的英文文生图 prompt（一次性输出，不要拆成 positive/negative 两段）。要求：先按顺序描述所有 value 的正向视觉特征；然后在同一 prompt 末尾，针对每个 value 的对立面/反义词，以「strictly avoid ...」「must not appear: ...」「no ...」等明确的自然语言约束形式追加（例：value=背面 → 追加 strictly avoid front view；value=暖色 → 追加 must not appear: cool tone）。最终输出为单一连续段落，确保生成的图片既呈现 specification 要求的特征，又完美规避与之冲突的元素。"
   );
 
   return lines.join("\n").trim();
