@@ -1,0 +1,243 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+      Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei",
+      sans-serif;
+    color: #1a1a2e;
+    background: #f8f9fc;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* 全局选中态去除蓝色高亮 */
+  *::selection {
+    background: rgba(60, 93, 240, 0.12);
+  }
+}
+
+@layer components {
+  /* ===== 面板容器 ===== */
+  .vc-panel {
+    @apply rounded-xl border border-gray-200/70 bg-white;
+  }
+
+  /* ===== 按钮 ===== */
+  .vc-btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-150;
+  }
+
+  .vc-btn-primary {
+    @apply vc-btn bg-brand-500 text-white shadow-sm shadow-brand-200 hover:bg-brand-600 hover:shadow active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
+  }
+
+  .vc-btn-ghost {
+    @apply vc-btn text-gray-600 hover:bg-gray-100/80 hover:text-gray-900 active:scale-[0.98];
+  }
+
+  /* ===== 输入框 ===== */
+  .vc-input {
+    @apply w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-900 outline-none transition-all placeholder:text-gray-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-100/60;
+  }
+
+  .vc-input-sm {
+    @apply vc-input px-2 py-1 text-xs;
+  }
+
+  /* ===== 标签 ===== */
+  .vc-label {
+    @apply text-[11px] font-medium uppercase tracking-wider text-gray-400;
+  }
+
+  /* ===== Chip / 预设标签 ===== */
+  .vc-chip {
+    @apply inline-flex cursor-pointer items-center rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-600 transition-all hover:border-brand-300 hover:bg-brand-50/50 hover:text-brand-600;
+  }
+
+  .vc-chip-active {
+    @apply border-brand-400 bg-brand-50 text-brand-700;
+  }
+
+  /* ===== 左侧栏树形分类 ===== */
+  .vc-tree-group {
+    @apply select-none;
+  }
+  .vc-tree-group-title {
+    @apply flex items-center gap-2 px-3 py-2 text-[10px] font-semibold uppercase tracking-wider text-gray-400;
+  }
+  .vc-tree-item {
+    @apply flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-gray-600 transition-all duration-100;
+  }
+  .vc-tree-item:hover {
+    @apply bg-gray-100/70 text-gray-900;
+  }
+  .vc-tree-item.active {
+    @apply bg-brand-50 text-brand-700;
+  }
+  .vc-tree-item-icon {
+    @apply flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-lg bg-gray-100 text-gray-500 transition-colors;
+  }
+  .vc-tree-item:hover .vc-tree-item-icon {
+    @apply bg-gray-200 text-gray-600;
+  }
+  .vc-tree-item.active .vc-tree-item-icon {
+    @apply bg-brand-500 text-white shadow-sm shadow-brand-200;
+  }
+
+  /* ===== 画布背景（浅网格） ===== */
+  .vc-canvas-bg {
+    background-color: #f1f3f8;
+    background-image:
+      linear-gradient(to right, rgba(0, 0, 0, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 0, 0, 0.035) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* ===== Specification 文档纸张 ===== */
+  .vc-spec-paper {
+    box-shadow:
+      0 1px 3px rgba(0, 0, 0, 0.04),
+      0 8px 24px rgba(0, 0, 0, 0.06),
+      0 24px 48px rgba(0, 0, 0, 0.04);
+  }
+
+  /* ===== 选中高亮框 ===== */
+  .vc-selected-ring {
+    box-shadow: 0 0 0 1.5px #3c5df0, 0 0 0 4px rgba(60, 93, 240, 0.12);
+  }
+}
+
+/* ========== Range Slider（精炼版） ========== */
+.vc-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+}
+.vc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #3c5df0;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    0 0 0 0 rgba(60, 93, 240, 0);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.vc-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.15),
+    0 0 0 4px rgba(60, 93, 240, 0.1);
+}
+.vc-slider::-webkit-slider-thumb:active {
+  transform: scale(1.05);
+}
+.vc-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #3c5df0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+}
+
+/* ========== Scrollbar（精炼版） ========== */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 999px;
+  transition: background 0.15s;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* ========== 过渡动画 ========== */
+button,
+input,
+select,
+textarea {
+  transition-property: color, background-color, border-color, box-shadow,
+    transform, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease;
+}
+
+/* ========== 关键帧动画 ========== */
+@keyframes check-pop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes node-appear {
+  from {
+    opacity: 0;
+    transform: translateX(-12px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.vc-animate-fade-in {
+  animation: fade-in 0.4s ease-out;
+}
+
+.vc-animate-fade-in-up {
+  animation: fade-in-up 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.vc-animate-node {
+  animation: node-appear 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
