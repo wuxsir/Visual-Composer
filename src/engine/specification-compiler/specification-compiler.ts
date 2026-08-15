@@ -42,6 +42,8 @@ import type { ConflictResult } from "@/engine/conflict-engine";
 import { parameterRegistry, isParameterVisible, normalizeValues } from "@/engine/parameter-engine";
 import { categoryMetadata } from "@/data/categories";
 import { formatValue } from "./formatters";
+import { formatVisual } from "@/data/visual-mappings";
+import type { VisualMappingContext } from "@/data/visual-mappings/types";
 
 export interface CompileOptions {
   template?: SpecificationTemplate;
@@ -357,6 +359,12 @@ function renderText(
 
   if (template.footer) lines.push(template.footer);
 
+  // 结尾指令：引导 AI 根据 KV 列表生成正负向 prompt
+  // positive 严格反映 value；negative 必须包含每个 value 的对立面，确保反向覆盖
+  lines.push(
+    "根据以上 Key:Value 列表生成英文 positive prompt 和 negative prompt（一次性输出）。要求：positive 严格反映所有 value 的视觉特征；negative 必须包含每个 value 的对立面/反义词，确保生成的图片完美避开与 specification 冲突的元素（例：value=背面 → negative 须含 front view；value=暖色 → negative 须含 cool tone）。输出格式：\nPositive Prompt:\nxxxxxxxxx\nNagtive Prompt:\nxxxxxxx"
+  );
+
   return lines.join("\n").trim();
 }
 
@@ -399,6 +407,74 @@ function renderMarkdown(
 }
 
 /**
+ * 生成 AI 提示词：将参数值转译为画面感短语，组合成自然语言段落。
+ *
+ * 与 renderText / renderMarkdown 的区别：
+ * - renderText 输出 `- Key: Value` 清单（给开发者看）
+ * - renderPrompt 输出连贯的自然语言段落（直接喂给 AI 生图模型）
+ *
+ * 每个 section 编译成一句/一段画面描述，最后按 template 顺序拼接。
+ */
+function renderPrompt(
+  values: ParameterValues,
+  enabled: Record<string, boolean> | undefined,
+  product: ProductState | undefined,
+  template: SpecificationTemplate
+): string {
+  const ctx: VisualMappingContext = {
+    productSubcategory: product?.subcategory,
+  };
+
+  // 按 section 收集画面感短语
+  const sectionPhrases = new Map<string, string[]>();
+  for (const section of template.sections) {
+    sectionPhrases.set(section.name, []);
+  }
+
+  // 遍历已注册参数，生成画面感短语
+  for (const def of parameterRegistry.getAll()) {
+    if (enabled && !enabled[def.id]) continue;
+    if (!isParameterVisible(def, values)) continue;
+
+    const value = values[def.id];
+    if (value === undefined || value === null) continue;
+
+    // boolean false 跳过
+    if (def.type === "boolean" && value === false) continue;
+    // multi-select 空数组跳过
+    if (def.type === "multi-select" && Array.isArray(value) && value.length === 0) continue;
+
+    const phrase = formatVisual(value, def.id, ctx);
+    if (!phrase) continue;
+
+    const section = def.promptMapping?.section;
+    if (!section) continue;
+
+    if (!sectionPhrases.has(section)) {
+      sectionPhrases.set(section, []);
+    }
+    sectionPhrases.get(section)!.push(phrase);
+  }
+
+  // 按 template 顺序组装段落
+  const sortedSections = [...template.sections].sort((a, b) => a.order - b.order);
+  const paragraphs: string[] = [];
+
+  for (const section of sortedSections) {
+    const phrases = sectionPhrases.get(section.name) ?? [];
+    if (phrases.length === 0) continue;
+
+    // 把短语列表组合成一句连贯的句子
+    const sentence = phrases.join(", ");
+    if (sentence) {
+      paragraphs.push(sentence + ".");
+    }
+  }
+
+  return paragraphs.join("\n\n");
+}
+
+/**
  * 编译入口：将 DesignState 的 parameters 转换为 Visual Specification。
  *
  * 本函数是纯函数：相同输入 → 相同输出（满足第 70 节测试要求）。
@@ -429,12 +505,14 @@ export function compileSpecification(
 
   const text = renderText(grouped, template);
   const markdown = renderMarkdown(grouped, template);
+  const prompt = renderPrompt(normalized, options.enabledParameters, options.product, template);
 
   return {
     templateId: template.id,
     fragments,
     text,
     markdown,
+    prompt,
     compiledAt: new Date().toISOString(),
   };
 }

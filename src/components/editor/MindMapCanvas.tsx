@@ -28,6 +28,7 @@ import {
   isParameterVisible,
 } from "@/engine/parameter-engine";
 import { useDesignStore } from "@/store";
+import { productCategoryGroups, getSubcategories } from "@/data/product-categories";
 import { getContrastConfig } from "@/data/contrast";
 import { ContrastCanvasCardRow } from "./ContrastCanvasCardRow";
 import { ConflictPanel } from "./ConflictPanel";
@@ -649,29 +650,47 @@ export function MindMapCanvas() {
                   />
                 </div>
 
-                {/* 产品类目 + 数量 */}
+                {/* 产品类目 + 子品类 */}
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-gray-400">产品类目</label>
                     <select
                       value={product.category}
-                      onChange={(e) => setProduct({ category: e.target.value })}
+                      onChange={(e) => {
+                        const newCategory = e.target.value;
+                        const subs = getSubcategories(newCategory);
+                        setProduct({
+                          category: newCategory,
+                          subcategory: subs[0]?.id ?? "",
+                        });
+                      }}
                       className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-900 outline-none transition-all focus:border-brand-400 focus:ring-2 focus:ring-brand-100/40"
                     >
-                      <option value="perfume">香水</option>
-                      <option value="skincare">护肤品</option>
-                      <option value="cosmetics">彩妆</option>
-                      <option value="electronics">电子产品</option>
-                      <option value="phone">手机</option>
-                      <option value="headphones">耳机</option>
-                      <option value="cup">水杯</option>
-                      <option value="shoes">鞋</option>
-                      <option value="food">食品包装</option>
-                      <option value="jewelry">珠宝</option>
-                      <option value="watch">手表</option>
-                      <option value="other">其他</option>
+                      {productCategoryGroups.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
+                  <div>
+                    <label className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-gray-400">产品子品类</label>
+                    <select
+                      value={product.subcategory ?? ""}
+                      onChange={(e) => setProduct({ subcategory: e.target.value })}
+                      className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-900 outline-none transition-all focus:border-brand-400 focus:ring-2 focus:ring-brand-100/40"
+                    >
+                      {getSubcategories(product.category).map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* 数量 + 标识保持 */}
+                <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-gray-400">数量</label>
                     <input
@@ -683,10 +702,6 @@ export function MindMapCanvas() {
                       className="w-full rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-900 outline-none transition-all focus:border-brand-400 focus:ring-2 focus:ring-brand-100/40"
                     />
                   </div>
-                </div>
-
-                {/* 标识保持 + 视觉优先级 */}
-                <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-gray-400">标识保持</label>
                     <select
@@ -699,6 +714,10 @@ export function MindMapCanvas() {
                       <option value="none">不限制</option>
                     </select>
                   </div>
+                </div>
+
+                {/* 视觉优先级 + 目标模型 */}
+                <div className="grid grid-cols-2 gap-2">
                   <div>
                     <label className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-gray-400">视觉优先级</label>
                     <select
@@ -712,23 +731,21 @@ export function MindMapCanvas() {
                       <option value="balanced">均衡</option>
                     </select>
                   </div>
-                </div>
-
-                {/* 目标模型 */}
-                <div>
-                  <label className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-gray-400">目标模型</label>
-                  <select
-                    value={meta.targetModel}
-                    onChange={(e) => setMeta({ targetModel: e.target.value })}
-                    className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-900 outline-none transition-all focus:border-brand-400 focus:ring-2 focus:ring-brand-100/40"
-                  >
-                    <option value="generic">通用</option>
-                    <option value="flux">Flux</option>
-                    <option value="sdxl">SDXL</option>
-                    <option value="midjourney">Midjourney</option>
-                    <option value="imagen">Imagen</option>
-                    <option value="other">其他</option>
-                  </select>
+                  <div>
+                    <label className="mb-1 block text-[10px] font-medium uppercase tracking-wider text-gray-400">目标模型</label>
+                    <select
+                      value={meta.targetModel}
+                      onChange={(e) => setMeta({ targetModel: e.target.value })}
+                      className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs text-gray-900 outline-none transition-all focus:border-brand-400 focus:ring-2 focus:ring-brand-100/40"
+                    >
+                      <option value="generic">通用</option>
+                      <option value="flux">Flux</option>
+                      <option value="sdxl">SDXL</option>
+                      <option value="midjourney">Midjourney</option>
+                      <option value="imagen">Imagen</option>
+                      <option value="other">其他</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>

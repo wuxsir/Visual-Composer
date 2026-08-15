@@ -8,21 +8,12 @@
 
 import { useDesignStore } from "@/store";
 import { Section } from "@/components/common";
+import { productCategoryGroups, getSubcategories } from "@/data/product-categories";
 
-const PRODUCT_CATEGORIES = [
-  { value: "perfume", label: "香水" },
-  { value: "skincare", label: "护肤品" },
-  { value: "cosmetics", label: "彩妆" },
-  { value: "electronics", label: "电子产品" },
-  { value: "phone", label: "手机" },
-  { value: "headphones", label: "耳机" },
-  { value: "cup", label: "水杯" },
-  { value: "shoes", label: "鞋" },
-  { value: "food", label: "食品包装" },
-  { value: "jewelry", label: "珠宝" },
-  { value: "watch", label: "手表" },
-  { value: "other", label: "其他" },
-];
+const PRODUCT_CATEGORIES = productCategoryGroups.map((g) => ({
+  value: g.id,
+  label: g.label,
+}));
 
 export function ProductInfoEditor() {
   const product = useDesignStore((s) => s.product);
@@ -48,12 +39,34 @@ export function ProductInfoEditor() {
           <label className="vc-label">产品类目</label>
           <select
             value={product.category}
-            onChange={(e) => setProduct({ category: e.target.value })}
+            onChange={(e) => {
+              const newCategory = e.target.value;
+              const subs = getSubcategories(newCategory);
+              setProduct({
+                category: newCategory,
+                subcategory: subs[0]?.id ?? "",
+              });
+            }}
             className="vc-input"
           >
             {PRODUCT_CATEGORIES.map((c) => (
               <option key={c.value} value={c.value}>
                 {c.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1">
+          <label className="vc-label">产品子品类</label>
+          <select
+            value={product.subcategory ?? ""}
+            onChange={(e) => setProduct({ subcategory: e.target.value })}
+            className="vc-input"
+          >
+            {getSubcategories(product.category).map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
               </option>
             ))}
           </select>

@@ -159,6 +159,7 @@ export function createDefaultProduct(): ProductState {
   return {
     name: "",
     category: "perfume",
+    subcategory: "perfume-spray",
     count: 1,
     identityPreservation: "strict",
     deformationAllowed: false,

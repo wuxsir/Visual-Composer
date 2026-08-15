@@ -11,11 +11,11 @@ export function SpecificationPanel() {
   const projectName = useDesignStore((s) => s.projectName);
   const exportProject = useDesignStore((s) => s.exportProject);
   const [copied, setCopied] = useState(false);
-  const [view, setView] = useState<"text" | "markdown">("text");
+  const [view, setView] = useState<"text" | "markdown" | "prompt">("prompt");
 
   const handleCopy = async () => {
     if (!spec) return;
-    const content = view === "text" ? spec.text : spec.markdown;
+    const content = view === "text" ? spec.text : view === "markdown" ? spec.markdown : spec.prompt;
     const ok = await copyToClipboard(content);
     if (ok) {
       setCopied(true);
@@ -43,13 +43,22 @@ export function SpecificationPanel() {
     );
   }
 
-  const content = view === "text" ? spec.text : spec.markdown;
+  const content = view === "text" ? spec.text : view === "markdown" ? spec.markdown : spec.prompt;
 
   return (
     <div className="flex h-full flex-col">
       {/* 工具栏 */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 bg-white px-3 py-2">
         <div className="flex items-center gap-0.5 rounded-md bg-gray-100 p-0.5">
+          <button
+            type="button"
+            onClick={() => setView("prompt")}
+            className={`rounded px-2.5 py-1 text-xs font-medium ${
+              view === "prompt" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500"
+            }`}
+          >
+            AI Prompt
+          </button>
           <button
             type="button"
             onClick={() => setView("text")}

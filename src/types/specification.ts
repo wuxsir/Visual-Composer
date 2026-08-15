@@ -50,10 +50,12 @@ export interface VisualSpecification {
   templateId: string;
   /** 所有 fragments，按 section 分组 */
   fragments: SpecificationFragment[];
-  /** 最终渲染为纯文本的 Specification */
+  /** 最终渲染为纯文本的 Specification（key: value 格式，给开发者看） */
   text: string;
-  /** 最终渲染为 Markdown 的 Specification */
+  /** 最终渲染为 Markdown 的 Specification（key: value 格式，给开发者看） */
   markdown: string;
+  /** AI 提示词（自然语言段落格式，直接喂给 AI 生图模型） */
+  prompt: string;
   /** 编译时间戳 */
   compiledAt: string;
 }

@@ -14,6 +14,8 @@ export interface ProductState {
   name: string;
   /** 产品类目（如 perfume / skincare / electronics） */
   category: string;
+  /** 产品子品类（如 cosmetics-lipstick / cup-mug），用于画面感映射 */
+  subcategory?: string;
   /** 产品数量 */
   count: number;
   /** 产品标识保持策略 */

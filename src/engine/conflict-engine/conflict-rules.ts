@@ -2,7 +2,10 @@
  * 冲突规则定义
  *
  * 基于电商视觉摄影实践中的常见冲突场景。
- * 每条规则定义两个模块之间的参数冲突条件及解决方式。
+ * 每条规则定义两个模块之间的参数冲突条件。
+ *
+ * 策略统一为 warn_only：检测到冲突只在 ConflictPanel 标红提示用户，
+ * 不自动覆盖任何参数值，由用户决定如何调整。
  */
 
 import type { ConflictRule } from "./types";
@@ -16,8 +19,7 @@ export const conflictRules: ConflictRule[] = [
     modules: ["camera", "composition"],
     conditionsA: [{ parameterId: "camera.distance", operator: "eq", value: "close-up" }],
     conditionsB: [{ parameterId: "composition.productScale", operator: "gte", value: 0.8 }],
-    strategy: "higher_priority_wins",
-    override: { side: "B", parameterId: "composition.productScale", value: 0.65 },
+    strategy: "warn_only",
     severity: "warning",
   },
 
@@ -29,8 +31,7 @@ export const conflictRules: ConflictRule[] = [
     modules: ["environment", "color"],
     conditionsA: [{ parameterId: "environment.background", operator: "eq", value: "dark" }],
     conditionsB: [{ parameterId: "color.brightness", operator: "gt", value: 0.8 }],
-    strategy: "higher_priority_wins",
-    override: { side: "B", parameterId: "color.brightness", value: 0.4 },
+    strategy: "warn_only",
     severity: "warning",
   },
 
@@ -45,8 +46,7 @@ export const conflictRules: ConflictRule[] = [
       { parameterId: "model.scale", operator: "gt", value: 0.7 },
     ],
     conditionsB: [{ parameterId: "composition.productScale", operator: "gt", value: 0.7 }],
-    strategy: "higher_priority_wins",
-    override: { side: "B", parameterId: "composition.productScale", value: 0.5 },
+    strategy: "warn_only",
     severity: "warning",
   },
 
@@ -61,8 +61,7 @@ export const conflictRules: ConflictRule[] = [
       { parameterId: "textLayout.coverage", operator: "gt", value: 0.5 },
     ],
     conditionsB: [{ parameterId: "composition.negativeSpace", operator: "gt", value: 0.7 }],
-    strategy: "higher_priority_wins",
-    override: { side: "B", parameterId: "composition.negativeSpace", value: 0.4 },
+    strategy: "warn_only",
     severity: "warning",
   },
 
@@ -86,8 +85,7 @@ export const conflictRules: ConflictRule[] = [
     modules: ["model", "model"],
     conditionsA: [{ parameterId: "model.interactionDistance", operator: "eq", value: "far" }],
     conditionsB: [{ parameterId: "model.interactionStrength", operator: "gt", value: 0.7 }],
-    strategy: "higher_priority_wins",
-    override: { side: "B", parameterId: "model.interactionStrength", value: 0.3 },
+    strategy: "warn_only",
     severity: "warning",
   },
 ];
